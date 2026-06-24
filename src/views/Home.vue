@@ -27,14 +27,19 @@ const swiperRef = ref(null);
 const cartItemRefs = reactive({});
 
 const isSell = computed(() => shop.mode === "Sell");
-const confirmText = computed(() => confirming.value ? "Processando..." : isSell.value ? "Venda" : "Compra");
+const confirmText = computed(() =>
+  confirming.value ? "Processando..." : isSell.value ? "Venda" : "Compra",
+);
 
 const categoryOptions = computed(() => {
   const seen = new Set();
   const cats = [];
   for (const item of shop.items) {
     const cat = getItemDef(item.id)?.Categoria;
-    if (cat && !seen.has(cat)) { seen.add(cat); cats.push(cat); }
+    if (cat && !seen.has(cat)) {
+      seen.add(cat);
+      cats.push(cat);
+    }
   }
   return [
     { Value: "all", Label: "Todos" },
@@ -65,7 +70,8 @@ const PAGE_SIZE = 15;
 const pages = computed(() => {
   const all = filteredItems.value;
   const chunks = [];
-  for (let i = 0; i < all.length; i += PAGE_SIZE) chunks.push(all.slice(i, i + PAGE_SIZE));
+  for (let i = 0; i < all.length; i += PAGE_SIZE)
+    chunks.push(all.slice(i, i + PAGE_SIZE));
   return chunks.length ? chunks : [[]];
 });
 
@@ -73,17 +79,21 @@ watch([search, categoryFilter], () => {
   swiperRef.value?.slideTo(0, 0);
 });
 
-watch(() => shop.cartUpdate, async ({ id }) => {
-  if (!id) return;
-  await nextTick();
-  const el = cartItemRefs[id]?.$el;
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  el.classList.remove("cart-flash");
-  void el.offsetHeight;
-  el.classList.add("cart-flash");
-  setTimeout(() => el.classList.remove("cart-flash"), 1000);
-}, { deep: true });
+watch(
+  () => shop.cartUpdate,
+  async ({ id }) => {
+    if (!id) return;
+    await nextTick();
+    const el = cartItemRefs[id]?.$el;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    el.classList.remove("cart-flash");
+    void el.offsetHeight;
+    el.classList.add("cart-flash");
+    setTimeout(() => el.classList.remove("cart-flash"), 1000);
+  },
+  { deep: true },
+);
 
 async function handleConfirm() {
   if (!shop.cart.length || confirming.value) return;
@@ -103,26 +113,35 @@ async function handleConfirm() {
   <div class="size-full flex flex-col gap-6">
     <!-- Header -->
     <PageTitle :icon="Basket" :title="shop.left">
-      <div v-if="shop.canToggle" class="flex items-stretch gap-0 rounded-lg overflow-hidden ring-1 ring-white/10 text-xs font-medium">
+      <div
+        v-if="shop.canToggle"
+        class="flex items-stretch gap-0 rounded-lg overflow-hidden ring-1 ring-white/10 text-xs font-medium"
+      >
         <button
           :class="[
             'px-4 py-1.5 transition-colors cursor-pointer',
             !isSell
-              ? (theme.grayscale ? 'bg-white text-from' : 'bg-main text-mainText')
+              ? theme.grayscale
+                ? 'bg-white text-from'
+                : 'bg-main text-mainText'
               : 'text-white/50 hover:text-white hover:bg-white/5',
           ]"
           @click="shop.setMode('Buy')"
-        >Comprar</button>
+          >Comprar</button
+        >
         <div class="w-px bg-white/10 self-stretch" />
         <button
           :class="[
             'px-4 py-1.5 transition-colors cursor-pointer',
             isSell
-              ? (theme.grayscale ? 'bg-white text-from' : 'bg-main text-mainText')
+              ? theme.grayscale
+                ? 'bg-white text-from'
+                : 'bg-main text-mainText'
               : 'text-white/50 hover:text-white hover:bg-white/5',
           ]"
           @click="shop.setMode('Sell')"
-        >Vender</button>
+          >Vender</button
+        >
       </div>
     </PageTitle>
 
@@ -133,7 +152,9 @@ async function handleConfirm() {
         <!-- Search + Filter -->
         <div class="flex items-center gap-2 shrink-0">
           <div class="relative flex-1">
-            <Search class="absolute top-1/2 right-4 -translate-y-1/2 size-4 text-white/50 pointer-events-none" />
+            <Search
+              class="absolute top-1/2 right-4 -translate-y-1/2 size-4 text-white/50 pointer-events-none"
+            />
             <input
               v-model="search"
               type="text"
@@ -150,25 +171,43 @@ async function handleConfirm() {
                 <Container
                   :class="[
                     'flex items-center transition py-2 px-4',
-                    isOpen ? (theme.grayscale ? '!ring-white' : '!ring-main') : '',
+                    isOpen
+                      ? theme.grayscale
+                        ? '!ring-white'
+                        : '!ring-main'
+                      : '',
                   ]"
                 >
-                  <p class="flex-1 truncate">{{ categoryOptions.find(o => o.Value === categoryFilter)?.Label }}</p>
+                  <p class="flex-1 truncate">{{
+                    categoryOptions.find((o) => o.Value === categoryFilter)
+                      ?.Label
+                  }}</p>
                   <ChevronDown class="text-white/50 size-4 min-w-4" />
                 </Container>
               </template>
               <template #content="{ close }">
-                <div class="bg-from ring-1 p-2 ring-white/5 after:absolute after:top-0 after:left-0 after:w-full after:h-full after:bg-white/[0.025] after:z-0 space-y-0.5 rounded-lg mt-1">
+                <div
+                  class="bg-from ring-1 p-2 ring-white/5 after:absolute after:top-0 after:left-0 after:w-full after:h-full after:bg-white/[0.025] after:z-0 space-y-0.5 rounded-lg mt-1"
+                >
                   <button
                     v-for="opt in categoryOptions"
                     :key="opt.Value"
                     :class="[
                       'relative z-10 w-full text-left rounded py-1.5 px-3 cursor-pointer ring-1 transition text-sm',
                       categoryFilter === opt.Value
-                        ? theme.grayscale ? 'bg-white text-from ring-white' : 'bg-main text-mainText ring-main'
-                        : theme.grayscale ? 'text-white/50 ring-transparent hover:bg-white/10 hover:ring-white/50 hover:text-white' : 'text-white/50 ring-transparent hover:bg-main/10 hover:ring-main/50 hover:text-white',
+                        ? theme.grayscale
+                          ? 'bg-white text-from ring-white'
+                          : 'bg-main text-mainText ring-main'
+                        : theme.grayscale
+                          ? 'text-white/50 ring-transparent hover:bg-white/10 hover:ring-white/50 hover:text-white'
+                          : 'text-white/50 ring-transparent hover:bg-main/10 hover:ring-main/50 hover:text-white',
                     ]"
-                    @click="() => { categoryFilter = opt.Value; close(); }"
+                    @click="
+                      () => {
+                        categoryFilter = opt.Value;
+                        close();
+                      }
+                    "
                   >
                     {{ opt.Label }}
                   </button>
@@ -190,17 +229,17 @@ async function handleConfirm() {
           >
             <SwiperSlide v-for="(page, i) in pages" :key="i" class="h-full">
               <div class="grid grid-cols-3 gap-2 content-start p-0.5">
-                <ProductCard
-                  v-for="item in page"
-                  :key="item.id"
-                  :item="item"
-                />
+                <ProductCard v-for="item in page" :key="item.id" :item="item" />
               </div>
             </SwiperSlide>
           </Swiper>
           <Empty
             v-else
-            :text="search ? 'Nenhum resultado encontrado.' : 'Nenhum item disponível.'"
+            :text="
+              search
+                ? 'Nenhum resultado encontrado.'
+                : 'Nenhum item disponível.'
+            "
           />
         </div>
       </div>
@@ -219,18 +258,41 @@ async function handleConfirm() {
             v-if="!shop.cart.length"
             class="h-full flex flex-col items-center justify-center gap-3 text-white/20"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
-              <path d="M5.64 5.64L18.36 18.36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-12 h-12"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M5.64 5.64L18.36 18.36"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
             </svg>
-            <span class="text-sm">{{ isSell ? "Sua cesta está vazia." : "Seu carrinho está vazio." }}</span>
+            <span class="text-sm">{{
+              isSell ? "Sua cesta está vazia." : "Seu carrinho está vazio."
+            }}</span>
           </div>
           <div v-else>
             <CartItem
               v-for="entry in shop.cart"
               :key="entry.id"
               :entry="entry"
-              :ref="(c) => { if (c) cartItemRefs[entry.id] = c; else delete cartItemRefs[entry.id]; }"
+              :ref="
+                (c) => {
+                  if (c) cartItemRefs[entry.id] = c;
+                  else delete cartItemRefs[entry.id];
+                }
+              "
             />
           </div>
         </div>
@@ -240,15 +302,26 @@ async function handleConfirm() {
           <div class="flex items-center gap-2 mb-1">
             <span class="text-sm text-white/40">Total</span>
             <div class="flex-1 border-t border-dashed border-white/10" />
-            <span :class="['text-base font-bold', theme.grayscale ? 'text-white' : 'text-white']">
-              {{ theme.currency ?? "R$" }}{{ shop.cartTotal.toLocaleString("pt-BR") }}
+            <span
+              :class="[
+                'text-base font-bold',
+                theme.grayscale ? 'text-white' : 'text-white',
+              ]"
+            >
+              {{ theme.currency ?? "R$"
+              }}{{ shop.cartTotal.toLocaleString("pt-BR") }}
             </span>
           </div>
           <div class="flex items-center gap-2 mb-4">
             <span class="text-xs text-white/30">Peso total</span>
             <div class="flex-1 border-t border-dashed border-white/[0.06]" />
             <span class="text-xs text-white/40 font-medium tabular-nums">
-              {{ new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(shop.cartTotalWeight) }} Kg
+              {{
+                new Intl.NumberFormat("pt-BR", {
+                  maximumFractionDigits: 3,
+                }).format(shop.cartTotalWeight)
+              }}
+              Kg
             </span>
           </div>
           <div class="flex gap-2">
@@ -264,8 +337,12 @@ async function handleConfirm() {
               :disabled="!shop.cart.length || confirming"
               :class="[
                 'flex-1 py-2.5 rounded-lg text-[0.65rem] font-bold uppercase tracking-widest transition-colors',
-                !shop.cart.length || confirming ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
-                theme.grayscale ? 'bg-white text-from hover:bg-neutral-200' : 'bg-main text-mainText hover:bg-mainHover',
+                !shop.cart.length || confirming
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'cursor-pointer',
+                theme.grayscale
+                  ? 'bg-white text-from hover:bg-neutral-200'
+                  : 'bg-main text-mainText hover:bg-mainHover',
               ]"
             >
               Finalizar {{ confirmText }}

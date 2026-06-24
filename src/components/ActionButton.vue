@@ -15,7 +15,8 @@ const props = defineProps({
 });
 
 let defaultIcon = Eye;
-let classes = "bg-amber-500/20 text-amber-500 hover:bg-amber-500 hover:text-white";
+let classes =
+  "bg-amber-500/20 text-amber-500 hover:bg-amber-500 hover:text-white";
 let defaultTooltip = "Mais detalhes";
 
 switch (props.type) {
@@ -28,17 +29,20 @@ switch (props.type) {
     break;
   case "secondary":
     defaultIcon = Eye;
-    classes = "bg-indigo-500/20 text-indigo-500 hover:bg-indigo-500 hover:text-white";
+    classes =
+      "bg-indigo-500/20 text-indigo-500 hover:bg-indigo-500 hover:text-white";
     defaultTooltip = "Mais detalhes";
     break;
   case "show":
     defaultIcon = Eye;
-    classes = "bg-amber-500/20 text-amber-500 hover:bg-amber-500 hover:text-white";
+    classes =
+      "bg-amber-500/20 text-amber-500 hover:bg-amber-500 hover:text-white";
     defaultTooltip = "Mais detalhes";
     break;
   case "edit":
     defaultIcon = Edit;
-    classes = "bg-green-500/20 text-green-500 hover:bg-green-500 hover:text-white";
+    classes =
+      "bg-green-500/20 text-green-500 hover:bg-green-500 hover:text-white";
     defaultTooltip = "Editar";
     break;
   case "destroy":

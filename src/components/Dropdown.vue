@@ -121,7 +121,13 @@ watch(isOpen, (value) => {
 <template>
   <div ref="selectRef" class="w-full relative">
     <div @click="toggle" :class="{ 'cursor-pointer': !disabled }">
-      <slot name="trigger" :is-open="isOpen" :open="open" :close="close" :toggle="toggle">
+      <slot
+        name="trigger"
+        :is-open="isOpen"
+        :open="open"
+        :close="close"
+        :toggle="toggle"
+      >
         <Container class="relative z-0 w-full pl-5 pt-3 pb-3">
           <div class="text-white">Abrir</div>
         </Container>
@@ -130,8 +136,16 @@ watch(isOpen, (value) => {
     <Transition name="fade-down" mode="out-in">
       <Teleport v-if="isOpen" to="body">
         <div :style="styles" ref="dropdownRef" class="absolute z-[9999]">
-          <slot name="content" :is-open="isOpen" :open="open" :close="close" :toggle="toggle">
-            <div class="bg-from ring-1 p-2 ring-white/5 rounded">Conteúdo do Dropdown</div>
+          <slot
+            name="content"
+            :is-open="isOpen"
+            :open="open"
+            :close="close"
+            :toggle="toggle"
+          >
+            <div class="bg-from ring-1 p-2 ring-white/5 rounded"
+              >Conteúdo do Dropdown</div
+            >
           </slot>
         </div>
       </Teleport>

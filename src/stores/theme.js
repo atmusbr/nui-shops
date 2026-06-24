@@ -11,7 +11,8 @@ const formatKey = (key) =>
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 
-export const getItemDef = (key) => (theme.value.items || {})[getBase(key)] || null;
+export const getItemDef = (key) =>
+  (theme.value.items || {})[getBase(key)] || null;
 
 export const getItemName = (key) => getItemDef(key)?.Name || formatKey(key);
 

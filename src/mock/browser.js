@@ -54,13 +54,17 @@ if (import.meta.env.DEV && isBrowser()) {
   };
 
   window.fetch = async (input, init) => {
-    const url = typeof input === "string" ? input : input?.url ?? "";
+    const url = typeof input === "string" ? input : (input?.url ?? "");
     const match = /^https?:\/\/(?:loja|vrp|nui-fallback)\/(.+)$/.exec(url);
     if (!match) return realFetch(input, init);
 
     const method = match[1];
     let body = {};
-    try { if (init?.body) body = JSON.parse(init.body); } catch { /* noop */ }
+    try {
+      if (init?.body) body = JSON.parse(init.body);
+    } catch {
+      /* noop */
+    }
 
     const handler = callbacks[method];
     const data = handler ? await handler(body) : {};
@@ -73,7 +77,11 @@ if (import.meta.env.DEV && isBrowser()) {
   // ─── 3) Favicon + fundo ─────────────────────────────────────────────────────
   const applyAssets = () => {
     let icon = document.querySelector("link[rel~='icon']");
-    if (!icon) { icon = document.createElement("link"); icon.rel = "icon"; document.head.appendChild(icon); }
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      document.head.appendChild(icon);
+    }
     icon.href = FAVICON_URL;
     Object.assign(document.body.style, {
       backgroundImage: `url("${BACKGROUND_URL}")`,
@@ -86,7 +94,8 @@ if (import.meta.env.DEV && isBrowser()) {
   else document.addEventListener("DOMContentLoaded", applyAssets);
 
   // ─── 4) Helpers ──────────────────────────────────────────────────────────────
-  const send = (Action, Payload) => window.postMessage({ Action, Payload }, "*");
+  const send = (Action, Payload) =>
+    window.postMessage({ Action, Payload }, "*");
 
   const randomPrice = () => Math.round((Math.random() * 950 + 50) / 50) * 50;
   const randomAmount = () => Math.floor(Math.random() * 9) + 1;
@@ -97,9 +106,10 @@ if (import.meta.env.DEV && isBrowser()) {
     const shuffled = keys.sort(() => Math.random() - 0.5).slice(0, count);
     const Items = {};
     shuffled.forEach((key) => {
-      Items[key] = mode === "Sell"
-        ? { Price: randomPrice(), Amount: randomAmount() }
-        : randomPrice();
+      Items[key] =
+        mode === "Sell"
+          ? { Price: randomPrice(), Amount: randomAmount() }
+          : randomPrice();
     });
     return Items;
   };
@@ -113,7 +123,7 @@ if (import.meta.env.DEV && isBrowser()) {
       send("Open", {
         Mode: "Buy",
         CanToggle: true,
-        Left:  "Loja de Conveniência",
+        Left: "Loja de Conveniência",
         Right: "Carrinho",
         Items,
       });
@@ -125,7 +135,7 @@ if (import.meta.env.DEV && isBrowser()) {
       send("Open", {
         Mode: "Sell",
         CanToggle: true,
-        Left:  "Venda de Itens",
+        Left: "Venda de Itens",
         Right: "Cesta",
         Items,
       });
@@ -133,7 +143,10 @@ if (import.meta.env.DEV && isBrowser()) {
 
     // Abre com payload customizado (ou Buy padrão)
     open: async (payload) => {
-      if (payload) { send("Open", payload); return; }
+      if (payload) {
+        send("Open", payload);
+        return;
+      }
       await window.nui.buy();
     },
 

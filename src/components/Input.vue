@@ -32,9 +32,10 @@ defineExpose({
       theme.grayscale ? 'focus-within:ring-white' : 'focus-within:ring-main',
     ]"
   >
-    <label class="absolute top-3 left-5 text-white/50 text-xs pointer-events-none">{{
-      label
-    }}</label>
+    <label
+      class="absolute top-3 left-5 text-white/50 text-xs pointer-events-none"
+      >{{ label }}</label
+    >
     <input
       ref="inputRef"
       :type="type"

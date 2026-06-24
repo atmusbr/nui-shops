@@ -13,12 +13,17 @@ export const useShopStore = defineStore("shop", () => {
   const quantities = ref({}); // id -> qty selected in card
   const cartUpdate = ref({ id: null, n: 0 });
 
-  const favorites = ref(new Set(JSON.parse(localStorage.getItem("shop:favorites") ?? "[]")));
+  const favorites = ref(
+    new Set(JSON.parse(localStorage.getItem("shop:favorites") ?? "[]")),
+  );
 
   function toggleFavorite(id) {
     if (favorites.value.has(id)) favorites.value.delete(id);
     else favorites.value.add(id);
-    localStorage.setItem("shop:favorites", JSON.stringify([...favorites.value]));
+    localStorage.setItem(
+      "shop:favorites",
+      JSON.stringify([...favorites.value]),
+    );
   }
 
   function isFavorite(id) {
@@ -66,7 +71,8 @@ export const useShopStore = defineStore("shop", () => {
     const existing = cart.value.find((e) => e.id === itemId);
     if (existing) {
       const newQty = existing.qty + qty;
-      existing.qty = item?.amount != null ? Math.min(newQty, item.amount) : newQty;
+      existing.qty =
+        item?.amount != null ? Math.min(newQty, item.amount) : newQty;
     } else {
       cart.value.push({ id: itemId, qty });
     }
@@ -80,7 +86,8 @@ export const useShopStore = defineStore("shop", () => {
 
     if (existing) {
       const newQty = existing.qty + qty;
-      existing.qty = item?.amount != null ? Math.min(newQty, item.amount) : newQty;
+      existing.qty =
+        item?.amount != null ? Math.min(newQty, item.amount) : newQty;
     } else {
       cart.value.push({ id: itemId, qty });
     }
@@ -101,7 +108,9 @@ export const useShopStore = defineStore("shop", () => {
     mode.value = m;
     cart.value = [];
     quantities.value = {};
-    items.value.forEach((item) => { quantities.value[item.id] = 1; });
+    items.value.forEach((item) => {
+      quantities.value[item.id] = 1;
+    });
   }
 
   function setQty(itemId, raw) {
@@ -124,12 +133,35 @@ export const useShopStore = defineStore("shop", () => {
 
   async function purchase() {
     const itemsMap = {};
-    cart.value.forEach((e) => { itemsMap[e.id] = e.qty; });
+    cart.value.forEach((e) => {
+      itemsMap[e.id] = e.qty;
+    });
     return await fetchNui("Purchase", { Items: itemsMap });
   }
 
   return {
-    mode, canToggle, left, right, items, cart, quantities, cartTotal, cartTotalWeight, cartUpdate, favorites,
-    open, addToCart, addToCartWithQty, removeFromCart, clearCart, setMode, setQty, incrementQty, decrementQty, purchase, toggleFavorite, isFavorite,
+    mode,
+    canToggle,
+    left,
+    right,
+    items,
+    cart,
+    quantities,
+    cartTotal,
+    cartTotalWeight,
+    cartUpdate,
+    favorites,
+    open,
+    addToCart,
+    addToCartWithQty,
+    removeFromCart,
+    clearCart,
+    setMode,
+    setQty,
+    incrementQty,
+    decrementQty,
+    purchase,
+    toggleFavorite,
+    isFavorite,
   };
 });

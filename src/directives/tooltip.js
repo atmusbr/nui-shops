@@ -15,7 +15,8 @@ function position(target, tooltip) {
   let left = t.left + t.width / 2 - r.width / 2;
   let top = t.top - r.height - 8;
   if (left < 2) left = 2;
-  if (left + r.width > window.innerWidth - 2) left = window.innerWidth - r.width - 2;
+  if (left + r.width > window.innerWidth - 2)
+    left = window.innerWidth - r.width - 2;
   if (top < 2) top = t.bottom + 2;
   tooltip.style.left = `${left}px`;
   tooltip.style.top = `${top}px`;
@@ -32,40 +33,56 @@ async function show(el) {
 function hide(el) {
   if (!el._tooltipInstance) return;
   const { tooltip, timeoutId } = el._tooltipInstance;
-  if (timeoutId) { clearTimeout(timeoutId); el._tooltipInstance.timeoutId = null; }
+  if (timeoutId) {
+    clearTimeout(timeoutId);
+    el._tooltipInstance.timeoutId = null;
+  }
   tooltip.style.opacity = "0";
 }
 
 export default {
   mounted(el, binding) {
-    const options = typeof binding.value === "string"
-      ? { text: binding.value, delay: 50 }
-      : { delay: 50, ...binding.value };
+    const options =
+      typeof binding.value === "string"
+        ? { text: binding.value, delay: 50 }
+        : { delay: 50, ...binding.value };
     if (!options.text) return;
     const tooltip = createTooltip(options.text);
     const onEnter = () => {
-      if (el._tooltipInstance?.timeoutId) clearTimeout(el._tooltipInstance.timeoutId);
-      el._tooltipInstance.timeoutId = window.setTimeout(() => show(el), options.delay);
+      if (el._tooltipInstance?.timeoutId)
+        clearTimeout(el._tooltipInstance.timeoutId);
+      el._tooltipInstance.timeoutId = window.setTimeout(
+        () => show(el),
+        options.delay,
+      );
     };
     const onLeave = () => hide(el);
     el.addEventListener("mouseenter", onEnter);
     el.addEventListener("mouseleave", onLeave);
     el._tooltipInstance = {
-      tooltip, timeoutId: null,
+      tooltip,
+      timeoutId: null,
       cleanup: () => {
         el.removeEventListener("mouseenter", onEnter);
         el.removeEventListener("mouseleave", onLeave);
         if (tooltip.parentNode) document.body.removeChild(tooltip);
-        if (el._tooltipInstance?.timeoutId) clearTimeout(el._tooltipInstance.timeoutId);
+        if (el._tooltipInstance?.timeoutId)
+          clearTimeout(el._tooltipInstance.timeoutId);
       },
     };
   },
   updated(el, binding) {
     if (!el._tooltipInstance) return;
-    const options = typeof binding.value === "string" ? { text: binding.value } : { ...binding.value };
+    const options =
+      typeof binding.value === "string"
+        ? { text: binding.value }
+        : { ...binding.value };
     el._tooltipInstance.tooltip.textContent = options.text;
   },
   unmounted(el) {
-    if (el._tooltipInstance) { el._tooltipInstance.cleanup(); delete el._tooltipInstance; }
+    if (el._tooltipInstance) {
+      el._tooltipInstance.cleanup();
+      delete el._tooltipInstance;
+    }
   },
 };

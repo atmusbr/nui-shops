@@ -23,37 +23,58 @@ const isSell = computed(() => shop.mode === "Sell");
 const def = computed(() => getItemDef(props.item?.id));
 const rarity = computed(() => def.value?.Rarity ?? null);
 const weight = computed(() => def.value?.Weight ?? null);
-const maxQty = computed(() => isSell.value ? (props.item?.amount ?? 100) : 100);
+const maxQty = computed(() =>
+  isSell.value ? (props.item?.amount ?? 100) : 100,
+);
 
 const totalPrice = computed(() => (props.item?.price ?? 0) * quantity.value);
-const totalWeight = computed(() => weight.value != null ? weight.value * quantity.value : null);
+const totalWeight = computed(() =>
+  weight.value != null ? weight.value * quantity.value : null,
+);
 
 const imageRingClass = computed(() => {
   switch (rarity.value) {
-    case "common":    return "ring-common/25 bg-common/10";
-    case "rare":      return "ring-rare/25 bg-rare/10";
-    case "epic":      return "ring-epic/25 bg-epic/10";
-    case "legendary": return "ring-legendary/25 bg-legendary/10";
-    default:          return "ring-white/10";
+    case "common":
+      return "ring-common/25 bg-common/10";
+    case "rare":
+      return "ring-rare/25 bg-rare/10";
+    case "epic":
+      return "ring-epic/25 bg-epic/10";
+    case "legendary":
+      return "ring-legendary/25 bg-legendary/10";
+    default:
+      return "ring-white/10";
   }
 });
 
 const cornerClass = computed(() => {
   switch (rarity.value) {
-    case "common":    return "text-common";
-    case "rare":      return "text-rare";
-    case "epic":      return "text-epic";
-    case "legendary": return "text-legendary";
-    default:          return "text-transparent";
+    case "common":
+      return "text-common";
+    case "rare":
+      return "text-rare";
+    case "epic":
+      return "text-epic";
+    case "legendary":
+      return "text-legendary";
+    default:
+      return "text-transparent";
   }
 });
 
-watch(() => props.item, (val) => {
-  if (val) quantity.value = 1;
-});
+watch(
+  () => props.item,
+  (val) => {
+    if (val) quantity.value = 1;
+  },
+);
 
-const decrement = () => { if (quantity.value > 1) quantity.value--; };
-const increment = () => { if (quantity.value < maxQty.value) quantity.value++; };
+const decrement = () => {
+  if (quantity.value > 1) quantity.value--;
+};
+const increment = () => {
+  if (quantity.value < maxQty.value) quantity.value++;
+};
 
 const confirm = () => {
   shop.addToCartWithQty(props.item.id, quantity.value);
@@ -72,28 +93,59 @@ const confirm = () => {
   >
     <!-- Preview do item -->
     <div class="flex items-start gap-4 mb-6">
-      <div :class="['relative size-28 min-w-28 rounded-xl bg-white/5 ring-1 flex items-center justify-center overflow-hidden', imageRingClass]">
+      <div
+        :class="[
+          'relative size-28 min-w-28 rounded-xl bg-white/5 ring-1 flex items-center justify-center overflow-hidden',
+          imageRingClass,
+        ]"
+      >
         <img
           v-if="getItemImage(item?.id)"
           :src="getItemImage(item?.id)"
           class="size-full object-contain p-5"
           @error="(e) => (e.target.style.display = 'none')"
         />
-        <Corner :class="['absolute bottom-0 right-0 z-0 size-6 opacity-60', cornerClass]" />
+        <Corner
+          :class="[
+            'absolute bottom-0 right-0 z-0 size-6 opacity-60',
+            cornerClass,
+          ]"
+        />
       </div>
       <div class="h-28 flex flex-col justify-center min-w-0 flex-1 gap-1.5">
-        <p class="font-bold text-lg leading-tight">{{ getItemName(item?.id) }}</p>
-        <p v-if="def?.Description" class="text-sm text-white/50 line-clamp-2" v-html="def.Description" />
+        <p class="font-bold text-lg leading-tight">{{
+          getItemName(item?.id)
+        }}</p>
+        <p
+          v-if="def?.Description"
+          class="text-sm text-white/50 line-clamp-2"
+          v-html="def.Description"
+        />
         <div class="flex flex-col gap-0.5 mt-auto">
           <p class="text-sm tabular-nums">
             <span class="text-white/40">Preço: </span>
-            <span :class="theme.grayscale ? 'text-white font-semibold' : 'text-main font-semibold'">
-              {{ theme.currency ?? "R$" }}{{ (item?.price ?? 0).toLocaleString("pt-BR") }}
+            <span
+              :class="
+                theme.grayscale
+                  ? 'text-white font-semibold'
+                  : 'text-main font-semibold'
+              "
+            >
+              {{ theme.currency ?? "R$"
+              }}{{ (item?.price ?? 0).toLocaleString("pt-BR") }}
             </span>
             <span class="text-white/30 text-xs"> / unid.</span>
           </p>
           <p v-if="weight != null" class="text-sm text-white/40 tabular-nums">
-            Peso: <span class="text-white/60 font-medium">{{ new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(weight) }} Kg</span>
+            Peso:
+            <span class="text-white/60 font-medium"
+              >{{
+                new Intl.NumberFormat("pt-BR", {
+                  maximumFractionDigits: 3,
+                }).format(weight)
+              }}
+              Kg</span
+            >
             <span class="text-white/30 text-xs"> / unid.</span>
           </p>
         </div>
@@ -114,8 +166,17 @@ const confirm = () => {
         inputmode="numeric"
         v-maska="'#########'"
         :value="quantity"
-        @maska="(e) => { const v = parseInt(e.detail.unmasked); quantity = (!v || v < 1) ? 1 : v > maxQty ? maxQty : v; }"
-        @blur="() => { if (!quantity || quantity < 1) quantity = 1; }"
+        @maska="
+          (e) => {
+            const v = parseInt(e.detail.unmasked);
+            quantity = !v || v < 1 ? 1 : v > maxQty ? maxQty : v;
+          }
+        "
+        @blur="
+          () => {
+            if (!quantity || quantity < 1) quantity = 1;
+          }
+        "
         class="flex-1 w-0 text-center font-bold text-lg bg-transparent outline-none"
       />
       <button
@@ -131,14 +192,26 @@ const confirm = () => {
     <div class="flex items-center justify-between text-sm text-white/40 px-1">
       <div class="flex items-center gap-1.5 tabular-nums">
         <span>Total:</span>
-        <span :class="theme.grayscale ? 'text-white font-bold' : 'text-main font-bold'">
+        <span
+          :class="
+            theme.grayscale ? 'text-white font-bold' : 'text-main font-bold'
+          "
+        >
           {{ theme.currency ?? "R$" }}{{ totalPrice.toLocaleString("pt-BR") }}
         </span>
       </div>
-      <div v-if="totalWeight != null" class="flex items-center gap-1.5 tabular-nums">
+      <div
+        v-if="totalWeight != null"
+        class="flex items-center gap-1.5 tabular-nums"
+      >
         <span>Peso total:</span>
         <span class="text-white/60 font-medium">
-          {{ new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(totalWeight) }} Kg
+          {{
+            new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(
+              totalWeight,
+            )
+          }}
+          Kg
         </span>
       </div>
     </div>
