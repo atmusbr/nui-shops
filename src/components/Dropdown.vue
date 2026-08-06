@@ -2,13 +2,13 @@
 import {
   ref,
   useTemplateRef,
-  inject,
   onMounted,
   onBeforeUnmount,
   watch,
   nextTick,
 } from "vue";
 import { useWindowSize, useElementBounding } from "@vueuse/core";
+import { dialogIgnore } from "@utils/dialogIgnore";
 import Container from "./Container.vue";
 
 const props = defineProps({ disabled: { type: Boolean, default: false } });
@@ -19,7 +19,6 @@ const isOpen = ref(false);
 const selectRef = useTemplateRef("selectRef");
 const dropdownRef = useTemplateRef("dropdownRef");
 const styles = ref({});
-const dialogIgnore = inject("dialogIgnore", []);
 const { width, height } = useWindowSize();
 const { top, bottom, left, width: elWidth } = useElementBounding(selectRef);
 
@@ -34,31 +33,60 @@ const updatePosition = () => {
   }
 };
 
+/**
+ * dropdownRef só existe no DOM depois que o Vue termina de renderizar a
+ * mudança de isOpen — por isso o registro/remoção em dialogIgnore é feito
+ * aqui, de forma imperativa (nextTick pra abrir, leitura síncrona ANTES de
+ * fechar), em vez de um watch(isOpen) com flush padrão ('pre'), que dispara
+ * antes do DOM atualizar e pegaria dropdownRef.value ainda nulo.
+ */
+async function registerOpen() {
+  await nextTick();
+  updatePosition();
+  if (dropdownRef.value) dialogIgnore.push(dropdownRef.value);
+  setTimeout(() => {
+    document.addEventListener("scroll", onScroll, true);
+  }, 100);
+}
+
+function unregisterOpen(el) {
+  if (!el) return;
+  const i = dialogIgnore.indexOf(el);
+  if (i !== -1) dialogIgnore.splice(i, 1);
+  document.removeEventListener("scroll", onScroll, true);
+}
+
 const toggle = async (e) => {
   if (disabled) return;
   if (e) {
     e.preventDefault();
     e.stopPropagation();
   }
-  isOpen.value = !isOpen.value;
-  emit("update:show", isOpen.value);
   if (isOpen.value) {
-    await nextTick();
-    updatePosition();
+    const el = dropdownRef.value;
+    isOpen.value = false;
+    emit("update:show", false);
+    unregisterOpen(el);
+  } else {
+    isOpen.value = true;
+    emit("update:show", true);
+    await registerOpen();
   }
 };
 
 const open = async () => {
-  if (disabled) return;
+  if (disabled || isOpen.value) return;
   isOpen.value = true;
   emit("update:show", true);
-  await nextTick();
-  updatePosition();
+  await registerOpen();
 };
 
 const close = () => {
+  if (!isOpen.value) return;
+  const el = dropdownRef.value;
   isOpen.value = false;
   emit("update:show", false);
+  unregisterOpen(el);
 };
 
 defineExpose({ open, close, toggle });
@@ -99,22 +127,6 @@ onBeforeUnmount(() => {
 
 watch([width, height, top, bottom, left, elWidth], () => {
   if (isOpen.value) updatePosition();
-});
-
-watch(isOpen, (value) => {
-  const el = dropdownRef.value;
-  if (el)
-    if (value) {
-      dialogIgnore.push(el);
-      updatePosition();
-      setTimeout(() => {
-        document.addEventListener("scroll", onScroll, true);
-      }, 100);
-    } else {
-      const i = dialogIgnore.indexOf(el);
-      if (i !== -1) dialogIgnore.splice(i, 1);
-      document.removeEventListener("scroll", onScroll, true);
-    }
 });
 </script>
 

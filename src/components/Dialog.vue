@@ -1,7 +1,8 @@
 <script setup>
-import { ref, provide } from "vue";
+import { ref } from "vue";
 import { onClickOutside } from "@vueuse/core";
 import { theme } from "@stores/theme";
+import { dialogIgnore } from "@utils/dialogIgnore";
 import Close from "@icons/Close.vue";
 import Spinner from "@icons/Spinner.vue";
 
@@ -11,13 +12,16 @@ const props = defineProps({
   title: { default: "Título" },
   icon: {},
   loading: { type: Boolean },
+  width: { default: "w-[35rem]" },
+  confirmDisabled: { type: Boolean, default: false },
 });
 const emit = defineEmits(["close", "confirm"]);
 
 const target = ref(null);
-const ignore = [];
-provide("dialogIgnore", ignore);
-onClickOutside(target, () => close(), { ignore });
+// Singleton em vez de provide/inject: o Dropdown se teleporta para o body, então fica fora da
+// árvore de componentes do Dialog e o inject nunca alcançaria este array. Sem isso, clicar na
+// lista de um dropdown aberto dentro do dialog fecha o dialog.
+onClickOutside(target, () => close(), { ignore: dialogIgnore });
 
 const confirm = () => {
   if (!props.loading) emit("confirm");
@@ -42,7 +46,10 @@ const close = () => {
       >
         <div
           ref="target"
-          class="bg-from/80 p-7 rounded-2xl shadow-sm flex flex-col w-[35rem] backdrop-blur-sm"
+          :class="[
+            'bg-from/80 p-7 rounded-2xl shadow-sm flex flex-col backdrop-blur-sm',
+            width,
+          ]"
         >
           <div
             class="overflow-hidden rounded-lg bg-white/[0.025] ring-1 ring-white/5 p-5 px-7 flex items-center justify-between mb-8"
@@ -73,7 +80,7 @@ const close = () => {
                     : 'bg-main hover:bg-mainHover text-mainText disabled:bg-main/50 disabled:hover:bg-main/50 disabled:text-mainText/50',
                 ],
               ]"
-              :disabled="loading"
+              :disabled="loading || confirmDisabled"
               @click="confirm"
             >
               <Spinner v-if="loading" class="size-5 min-w-5" />

@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import itemImage from "@utils/itemImage";
 
 export const theme = ref({ grayscale: false });
@@ -20,3 +20,17 @@ export const getItemImage = (key) => {
   const def = getItemDef(key);
   return def?.Index != null ? itemImage(def.Index) : null;
 };
+
+/**
+ * Catálogo `[{Item, Name}]` para o ItemSelect — derivado direto de theme.value.items, que já vem
+ * de graça no callback Theme do vrp. Não existe callback dedicado para listar itens.
+ */
+export const itemCatalog = computed(() =>
+  Object.entries(theme.value.items || {}).map(([Item, Data]) => ({
+    Item,
+    Name: Data?.Name || Item,
+  })),
+);
+
+/** Nome legível de um grupo do vRP; cai na chave quando o tema não trouxe o grupo. */
+export const groupName = (group) => theme.value.groups?.[group]?.Name || group;

@@ -9,6 +9,7 @@ import { notify } from "@stores/notifications";
 import { useNuiEvent } from "@composables/useNuiEvent";
 import { useKeyboard } from "@composables/useKeyboard";
 import Toasts from "@components/Toasts.vue";
+import AdminPanel from "@components/AdminPanel.vue";
 import Scribble from "./icons/Scribble.vue";
 
 const router = useRouter();
@@ -46,6 +47,9 @@ onMounted(() => {
     mainText: { rgb: true, default: "#ffffff" },
     currency: { variable: "currency", default: "$" },
     items: { variable: "items", default: {} },
+    // `groups` alimenta a aba de permissões do painel. Registrado só aqui, e não também no
+    // AdminPanel, para não disparar dois fetch do mesmo Theme.
+    groups: { variable: "groups", default: {} },
   });
 });
 </script>
@@ -137,6 +141,11 @@ onMounted(() => {
         </div>
       </div>
     </Transition>
+
+    <!-- Painel administrativo (Lojas/Pontos). Irmão do fluxo do jogador: nunca entra no
+         router-view, cuida da própria visibilidade por AdminOpen/AdminClose e não depende do
+         settings.display da tela de compra. -->
+    <AdminPanel />
 
     <Toasts />
   </div>

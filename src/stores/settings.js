@@ -3,14 +3,13 @@ import { ref } from "vue";
 import fetchNui from "@utils/fetchNui";
 
 /**
- * Store de estado da interface — STUB genérico.
+ * Estado da tela de compra do jogador:
+ *   - `display` → controla a montagem da UI (toggle via evento NUI).
+ *   - `close`   → fecha a UI (chama o callback "Close" no client).
  *
- * Cada resource normalmente substitui/expande este arquivo: campos do player,
- * permissões, dados do grupo, etc. O que está aqui é o mínimo usado pelos
- * componentes compartilhados:
- *   - `display`   → controla a montagem da UI (toggle via evento NUI).
- *   - `close`     → fecha a UI (chama o callback "Close" no client).
- *   - `searchUser`→ usado como busca padrão do <Select> (autocomplete remoto).
+ * O `searchUser` que vinha do template foi removido: apontava para um callback "SearchUser" que
+ * não existe em client/core.lua, então qualquer <Select> com busca remota quebrava ao ser usado.
+ * O painel administrativo tem estado próprio em @stores/admin.
  */
 export const useSettingsStore = defineStore("settings", () => {
   const display = ref(false);
@@ -20,20 +19,6 @@ export const useSettingsStore = defineStore("settings", () => {
     close: () => {
       fetchNui("Close");
       display.value = false;
-    },
-    /**
-     * Busca remota padrão do <Select>. Espera receber uma lista e devolver
-     * `[{ Value, Label }]`. Ajuste o callback ("SearchUser") e o formato
-     * conforme o seu resource.
-     */
-    searchUser: async function (search) {
-      const result = await fetchNui("SearchUser", { Search: search });
-      return Array.isArray(result)
-        ? result.map((item) => ({
-            Value: item.Value ?? item.Passport,
-            Label: item.Label ?? item.Name,
-          }))
-        : [];
     },
   };
 });

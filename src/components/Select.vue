@@ -3,15 +3,14 @@ import {
   ref,
   computed,
   useTemplateRef,
-  inject,
   onMounted,
   onBeforeUnmount,
   watch,
   nextTick,
 } from "vue";
 import { useWindowSize, useElementBounding, useDebounceFn } from "@vueuse/core";
-import { useSettingsStore } from "@stores/settings";
 import { theme } from "@stores/theme";
+import { dialogIgnore } from "@utils/dialogIgnore";
 import Container from "./Container.vue";
 import Spinner from "@icons/Spinner.vue";
 import ChevronDown from "@icons/ChevronDown.vue";
@@ -32,7 +31,6 @@ const props = defineProps({
 });
 const emit = defineEmits(["update:modelValue"]);
 
-const settings = useSettingsStore();
 const inputSearch = useTemplateRef("inputSearch");
 const loading = ref(false);
 const items = ref(props.options || []);
@@ -41,7 +39,6 @@ const selected = ref(props.multiple ? [] : null);
 const isOpen = ref(false);
 const selectRef = useTemplateRef("selectRef");
 const dropdownRef = useTemplateRef("dropdownRef");
-const dialogIgnore = inject("dialogIgnore", []);
 
 const setSelected = (value) => {
   if (value !== undefined)
@@ -228,11 +225,9 @@ const debouncedSearch = useDebounceFn(async (value) => {
     loading.value = false;
     return;
   }
-  let result = [];
-  result = props.search
-    ? await props.search(value, ...props.params)
-    : await settings.searchUser(value);
-  items.value = result;
+  // Sem a prop `search` não há busca remota: o resource não expõe nenhum callback de autocomplete.
+  // Antes isto caía num `settings.searchUser` que chamava um "SearchUser" inexistente e estourava.
+  items.value = props.search ? await props.search(value, ...props.params) : [];
   loading.value = false;
 }, 250);
 
