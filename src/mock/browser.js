@@ -10,6 +10,18 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
+
+  const notifyResult = (success, message, result = success) => {
+    if (message) {
+      window.postMessage({
+        Action: "Notify",
+        Payload: { Title: success ? "Sucesso" : "Atenção", Message: message, Type: success ? "verde" : "amarelo" },
+      }, "*");
+    }
+
+    return result;
+  };
+
   const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
   const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
   const FAVICON_URL = "https://cdn.atmus.dev.br/favicon.png";
@@ -263,22 +275,22 @@ if (import.meta.env.DEV && isBrowser()) {
 
     SaveStore: (body) => {
       const name = String(body?.Name || "").trim();
-      if (!name) return { Success: false, Message: "Informe um nome para a Loja." };
+      if (!name) return notifyResult(false, "Informe um nome para a Loja.");
 
       const current = stores.find((entry) => entry.Name === name);
-      if (body?.Id && !current) return { Success: false, Message: "Loja não encontrada." };
+      if (body?.Id && !current) return notifyResult(false, "Loja não encontrada.");
 
       if (body.Mode !== "Buy" && body.Mode !== "Sell") {
-        return { Success: false, Message: "Selecione se a Loja compra ou vende." };
+        return notifyResult(false, "Selecione se a Loja compra ou vende.");
       }
       if (!["Cash", "Consume", "Gemstone"].includes(body.Type)) {
-        return { Success: false, Message: "Selecione uma forma de pagamento válida." };
+        return notifyResult(false, "Selecione uma forma de pagamento válida.");
       }
       if (body.Type === "Consume" && !body.Item) {
-        return { Success: false, Message: "Selecione o item usado como moeda." };
+        return notifyResult(false, "Selecione o item usado como moeda.");
       }
       if (body.Mode === "Sell" && body.Type === "Gemstone") {
-        return { Success: false, Message: "Venda por diamantes não é suportada." };
+        return notifyResult(false, "Venda por diamantes não é suportada.");
       }
 
       const items = (body.Items || [])
@@ -287,7 +299,7 @@ if (import.meta.env.DEV && isBrowser()) {
         .sort((a, b) => a.Item.localeCompare(b.Item));
 
       if (items.length === 0) {
-        return { Success: false, Message: "Adicione pelo menos um item à Loja." };
+        return notifyResult(false, "Adicione pelo menos um item à Loja.");
       }
 
       const store = {
@@ -310,35 +322,28 @@ if (import.meta.env.DEV && isBrowser()) {
 
       setTimeout(() => send("StoreUpdated", clone(store)), 10);
 
-      return {
-        Success: true,
-        Message: current ? "Loja atualizada." : "Loja criada.",
-        Store: clone(store),
-      };
+      return notifyResult(true, current ? "Loja atualizada." : "Loja criada.", clone(store));
     },
 
     DeleteStore: (body) => {
       const store = stores.find((entry) => entry.Name === body?.Name);
-      if (!store) return { Success: false, Message: "Loja não encontrada." };
+      if (!store) return notifyResult(false, "Loja não encontrada.");
 
       if (locations.some((entry) => entry.StoreName === store.Name)) {
-        return {
-          Success: false,
-          Message: "Existem pontos usando essa Loja. Reatribua-os antes de excluir.",
-        };
+        return notifyResult(false, "Existem pontos usando essa Loja. Reatribua-os antes de excluir.");
       }
 
       stores = stores.filter((entry) => entry.Name !== store.Name);
       setTimeout(() => send("StoreRemoved", store.Name), 10);
-      return { Success: true };
+      return true;
     },
 
     SaveLocation: (body) => {
       if (!body?.Coords?.x && body?.Coords?.x !== 0) {
-        return { Success: false, Message: "Selecione a localização do ponto no mapa." };
+        return notifyResult(false, "Selecione a localização do ponto no mapa.");
       }
       if (!body?.StoreName || !stores.some((entry) => entry.Name === body.StoreName)) {
-        return { Success: false, Message: "Selecione uma Loja válida." };
+        return notifyResult(false, "Selecione uma Loja válida.");
       }
 
       const current = locations.find((entry) => entry.Id === Number(body.Id));
@@ -363,11 +368,7 @@ if (import.meta.env.DEV && isBrowser()) {
 
       setTimeout(() => send("LocationUpdated", clone(location)), 10);
 
-      return {
-        Success: true,
-        Message: current ? "Ponto atualizado." : "Ponto criado.",
-        Location: clone(location),
-      };
+      return notifyResult(true, current ? "Ponto atualizado." : "Ponto criado.", clone(location));
     },
 
     DeleteLocation: (body) => {
@@ -381,7 +382,7 @@ if (import.meta.env.DEV && isBrowser()) {
 
     SaveSettings: (body) => {
       settings = { BlockWanted: !!body?.BlockWanted, BlockDebt: !!body?.BlockDebt };
-      return { Success: true, Message: "Configurações salvas.", Settings: clone(settings) };
+      return notifyResult(true, "Configurações salvas.", clone(settings));
     },
 
     GoToLocation: (body) => {

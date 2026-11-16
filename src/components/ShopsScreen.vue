@@ -246,13 +246,9 @@ async function save() {
   saving.value = true;
   try {
     const response = await fetchNui("SaveStore", JSON.parse(JSON.stringify(form)));
-    if (!response?.Success) {
-      notify({ type: "vermelho", title: "Atenção", text: response?.Message || "Não foi possível salvar." });
-      return;
-    }
-    upsertStore(response.Store);
-    setForm(response.Store);
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    if (!response) return;
+    upsertStore(response);
+    setForm(response);
   } finally {
     saving.value = false;
   }
@@ -264,14 +260,7 @@ async function removeStore() {
   deleting.value = true;
   try {
     const response = await fetchNui("DeleteStore", { Name: form.Name });
-    if (!response?.Success) {
-      notify({
-        type: "vermelho",
-        title: "Atenção",
-        text: response?.Message || "Não foi possível excluir a Loja.",
-      });
-      return;
-    }
+    if (!response) return;
     removeStoreLocal(form.Name);
     showDelete.value = false;
     cancel();

@@ -12,7 +12,6 @@ import Dialog from "@components/Dialog.vue";
 import Checkbox from "@components/Checkbox.vue";
 import SettingsIcon from "@icons/Settings.vue";
 import fetchNui from "@utils/fetchNui";
-import { notify } from "@stores/notifications";
 import { admin } from "@stores/admin";
 
 const props = defineProps({ show: { type: Boolean, default: false } });
@@ -35,12 +34,8 @@ async function save() {
   saving.value = true;
   try {
     const response = await fetchNui("SaveSettings", { ...form });
-    if (!response?.Success) {
-      notify({ type: "vermelho", title: "Atenção", text: response?.Message || "Não foi possível salvar." });
-      return;
-    }
-    admin.settings = response.Settings;
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    if (!response) return;
+    admin.settings = response;
     emit("close");
   } finally {
     saving.value = false;
