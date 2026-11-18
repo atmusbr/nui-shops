@@ -31,14 +31,12 @@ const confirmText = computed(() =>
   confirming.value ? "Processando..." : isSell.value ? "Venda" : "Compra",
 );
 
-// A categoria vem do campo `Type` do item no vRP ("Consumível", "Armamento", "Munição"...), que
-// chega de graça em Theme.items. O código lia `Categoria`, campo que não existe em Item.lua — por
-// isso o filtro só mostrava "Todos" e "Favoritos".
+// Category é opcional nos itens do vRP; itens sem categoria aparecem em Todos.
 const categoryOptions = computed(() => {
   const seen = new Set();
   const cats = [];
   for (const item of shop.items) {
-    const cat = getItemDef(item.id)?.Type;
+    const cat = getItemDef(item.id)?.Category;
     if (cat && !seen.has(cat)) {
       seen.add(cat);
       cats.push(cat);
@@ -62,7 +60,7 @@ const filteredItems = computed(() => {
     if (categoryFilter.value === "favorites") {
       if (!shop.isFavorite(item.id)) return false;
     } else if (categoryFilter.value !== "all") {
-      const cat = getItemDef(item.id)?.Type;
+      const cat = getItemDef(item.id)?.Category;
       if (cat !== categoryFilter.value) return false;
     }
     return true;
@@ -70,6 +68,10 @@ const filteredItems = computed(() => {
 });
 
 const PAGE_SIZE = 15;
+watch(categoryOptions, (options) => {
+  if (!options.some((option) => option.Value === categoryFilter.value))
+    categoryFilter.value = "all";
+});
 const pages = computed(() => {
   const all = filteredItems.value;
   const chunks = [];
